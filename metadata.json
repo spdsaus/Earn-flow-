@@ -1,0 +1,6 @@
+{
+  "name": "EarnLoop",
+  "description": "Learn to Earn interactive story campaigns with pending reward lock, interactive quizzes, and coin drop animations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
