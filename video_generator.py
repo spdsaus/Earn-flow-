@@ -1,9 +1,10 @@
 import requests
 import re
 import time
+import os
 
-PEXELS_API_KEY = "mjMuY7fFcKY11Jjw45HXu3Dh4BRwfF5MyoboFtL1fkId5ZxMuk4kOI14"
-GEMINI_API_KEY = "AQ.Ab8RN6JvqwO8-q5iYfVZSqtPhrTV9UcDsOdr2cTwURMnnTVRWw"
+PEXELS_API_KEY = os.environ.get("PEXELS_API_KEY", "")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 CAMPAIGNS_FILE = "src/data/campaigns.ts"
 
@@ -60,7 +61,6 @@ def main():
         except Exception as e:
             print(f"  Error on step {step_id}: {e}")
 
-    # Insert from the END of the file backwards so earlier positions never shift
     results.sort(key=lambda r: r[0], reverse=True)
 
     new_content = content
