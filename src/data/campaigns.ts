@@ -181,7 +181,7 @@ export const DEMO_CAMPAIGNS: Campaign[] = [
       step_2a: {
         id: 'step_2a',
         title: 'Cushioning the Impact',
-        text: 'Striking the heel on harsh asphalt feels surprisingly cloud-like! StepFit's KineticGel midsole absorbs 90% of joint impact while returning 40% energy back into your step.',
+        text: 'Striking the heel on harsh asphalt feels surprisingly cloud-like! StepFit\'s KineticGel midsole absorbs 90% of joint impact while returning 40% energy back into your step.',
         image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80',
         imageAlt: 'Shoe cushioning close up',
         badge: 'Fact #1: 90% Impact Cushioning',

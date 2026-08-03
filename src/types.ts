@@ -10,6 +10,7 @@ export interface StoryStep {
   title: string;
   text: string;
   image: string;
+  videoUrl?: string;
   imageAlt?: string;
   badge?: string;
   factLearned?: string;

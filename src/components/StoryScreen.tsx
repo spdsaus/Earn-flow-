@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Campaign, StoryStep } from '../types';
 import { PendingBadge } from './PendingBadge';
-import { Sparkles, ArrowRight, Lightbulb, ChevronRight, X } from 'lucide-react';
+import { Sparkles, ArrowRight, Lightbulb, ChevronRight, X, Volume2, VolumeX } from 'lucide-react';
 import { soundFx } from '../utils/sound';
 
 interface StoryScreenProps {
@@ -19,10 +19,11 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
   const [currentStepId, setCurrentStepId] = useState<string>(campaign.initialStepId);
   const [learnedFacts, setLearnedFacts] = useState<string[]>([]);
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
+  const [isMuted, setIsMuted] = useState<boolean>(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const currentStep: StoryStep = campaign.storySteps[currentStepId] || campaign.storySteps[campaign.initialStepId];
 
-  // Calculate step index for progress bar
   const stepKeys = Object.keys(campaign.storySteps);
   const totalSteps = stepKeys.length;
   const currentStepIndex = Math.max(1, stepKeys.indexOf(currentStepId) + 1);
@@ -47,9 +48,18 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
     }, 250);
   };
 
+  const toggleMute = () => {
+    setIsMuted(prev => {
+      const next = !prev;
+      if (videoRef.current) {
+        videoRef.current.muted = next;
+      }
+      return next;
+    });
+  };
+
   return (
     <div className="space-y-4 pb-12">
-      {/* Top Floating Pending Bar & Step Progress */}
       <div className="sticky top-14 z-30 bg-stone-950/90 backdrop-blur-md p-3 rounded-2xl border border-stone-800 shadow-xl flex items-center justify-between gap-2">
         <button
           onClick={() => {
@@ -62,7 +72,6 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
           <X className="w-4 h-4" />
         </button>
 
-        {/* Compact Pending Balance */}
         <PendingBadge
           amount={campaign.rewardAmount}
           currencySymbol={campaign.currencySymbol}
@@ -70,13 +79,11 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
           compact={true}
         />
 
-        {/* Step Counter */}
         <div className="text-[11px] font-black text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
           {currentStepIndex}/{totalSteps}
         </div>
       </div>
 
-      {/* Step Progress Line */}
       <div className="w-full bg-stone-900 h-1 rounded-full overflow-hidden">
         <motion.div
           className="bg-amber-400 h-full rounded-full"
@@ -86,7 +93,6 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
         />
       </div>
 
-      {/* Main Interactive Story Card */}
       <AnimatePresence mode="wait">
         <motion.div
           key={currentStepId}
@@ -96,17 +102,39 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
           transition={{ duration: 0.25 }}
           className="bg-stone-900 rounded-3xl border border-stone-800 overflow-hidden shadow-2xl space-y-4"
         >
-          {/* Step Visual Image */}
           <div className="relative h-56 w-full bg-stone-950 overflow-hidden">
-            <img
-              src={currentStep.image}
-              alt={currentStep.imageAlt || currentStep.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-stone-900 via-stone-900/40 to-transparent" />
+            {currentStep.videoUrl ? (
+              <video
+                ref={videoRef}
+                key={currentStep.videoUrl}
+                src={currentStep.videoUrl}
+                poster={currentStep.image}
+                autoPlay
+                muted={isMuted}
+                loop
+                playsInline
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <img
+                src={currentStep.image}
+                alt={currentStep.imageAlt || currentStep.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-900 via-stone-900/40 to-transparent pointer-events-none" />
 
-            {/* Badge overlay */}
+            {currentStep.videoUrl && (
+              <button
+                onClick={toggleMute}
+                className="absolute top-3 right-3 p-2 rounded-full bg-stone-950/70 backdrop-blur-md border border-stone-700 text-white"
+                title={isMuted ? 'Unmute' : 'Mute'}
+              >
+                {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+            )}
+
             {currentStep.badge && (
               <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-stone-950/80 backdrop-blur-md border border-amber-500/40 text-amber-300 text-xs font-black flex items-center gap-1 shadow-md">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
@@ -124,13 +152,11 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
             </div>
           </div>
 
-          {/* Narrative Text */}
           <div className="px-5 space-y-4">
             <p className="text-sm font-medium text-stone-200 leading-relaxed bg-stone-950/40 p-3.5 rounded-2xl border border-stone-800/80">
               {currentStep.text}
             </p>
 
-            {/* Fact learned callout box if available */}
             {learnedFacts.length > 0 && (
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs flex items-start gap-2">
                 <Lightbulb className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
@@ -141,13 +167,11 @@ export const StoryScreen: React.FC<StoryScreenProps> = ({
               </div>
             )}
 
-            {/* Interactive Choices Header */}
             <div className="pt-2 space-y-2">
               <span className="text-xs font-extrabold uppercase tracking-wider text-amber-400/90 flex items-center gap-1">
                 <span>Choose How the Story Continues:</span>
               </span>
 
-              {/* Choice Buttons */}
               <div className="space-y-2.5 pb-5">
                 {currentStep.choices.map((choice) => {
                   const isSelected = selectedChoiceId === choice.id;
